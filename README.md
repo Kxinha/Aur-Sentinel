@@ -1,262 +1,188 @@
-## Requisitos 🚨
+# AUR Sentinel
 
-O **Aur Sentinel** parte do princípio de que você já utiliza Arch Linux e tem YAY instalado, ou uma distribuição compatível com pacotes AUR.
+A visual auditor for AUR packages: it checks a package against patterns from documented AUR malware incidents **before** you build or install it.
 
-Ele foi pensado principalmente para usuários de Arch Linux com ambiente gráfico KDE/Plasma, mas pode funcionar em outros ambientes desde que as dependências necessárias estejam instaladas.
+## Requirements 🚨
 
-Dependências esperadas:
+AUR Sentinel assumes you already run Arch Linux (or a distro compatible with AUR packages) and use yay. It was designed mainly for Arch with KDE Plasma, but works in other environments as long as the dependencies are installed.
 
-- Arch Linux ou sistema compatível com `pacman`
+Dependencies:
+
+- Arch Linux or another `pacman`-based system
 - `git`
 - `base-devel`
 - `makepkg`
 - `pacman`
 - `bsdtar`
 - `file`
-- Qt/KDE conforme o pacote instalado exigir
+- Qt/KDE libraries as required by the package
 
-O Aur Sentinel **não substitui o pacman**, **não substitui o makepkg** e **não é um helper AUR tradicional**.
+AUR Sentinel **does not replace pacman or makepkg, and it is not a traditional AUR helper**. It is a visual tool to audit AUR packages before installing them.
 
-Ele é uma ferramenta visual para auditar pacotes AUR antes da instalação.
+## How to use ❓
 
-## Como utilizar❓
-
-Baixe o pacote `.pacman` mais recente na página de releases e instale com:
-
-- Terminal: 🚀
+Download the latest `.pacman` package from the [releases page](https://github.com/Kxinha/Aur-Sentinel/releases) and install it: 🚀
 
 ```bash
 sudo pacman -U aursentinel-*.pacman
-````
+```
 
-Também é possível instalar o pacote no formato padrão do Arch:
+The standard Arch package format is also available:
 
 ```bash
 sudo pacman -U aursentinel-*.pkg.tar.zst
 ```
 
-Depois de instalado, abra pelo menu do KDE ou pelo terminal:
+Then open it from the KDE menu or from a terminal:
 
 ```bash
 aursentinel
 ```
 
-## Porque foi criado❓
+## Why it exists ❓
 
-Com cada vez mais usuários usando Arch Linux, também cresce o uso do AUR. O AUR é uma das maiores forças do Arch, mas exige atenção: os pacotes são mantidos pela comunidade e o usuário deve revisar o que será executado antes de instalar.
+As more people use Arch Linux, AUR usage grows too. The AUR is one of Arch's greatest strengths, but it demands care: packages are maintained by the community and users are expected to review what will run before installing.
 
-Foi assim que nasceu o **Aur Sentinel**.
+AUR Sentinel helps Arch users use the AUR with more clarity, less fear and more control. The point is not to scare anyone or claim every AUR package is dangerous; it is to show, visually and simply, whether a package has patterns similar to documented AUR incidents.
 
-O projeto foi criado para ajudar usuários de Arch Linux a usar o AUR com mais clareza, menos medo e mais controle. A ideia não é assustar o usuário, nem dizer que todo pacote AUR é perigoso. A ideia é mostrar, de forma visual e simples, se um pacote apresenta padrões parecidos com incidentes AUR já documentados.
+It doesn't try to replace technical knowledge. It organizes the first pass of the review so you can clearly see what is going on before running `makepkg`.
 
-O Aur Sentinel não tenta substituir o conhecimento técnico. Ele tenta organizar a análise inicial para que o usuário veja, de forma clara, o que está acontecendo antes de rodar `makepkg`.
+## What can it do ❓
 
-## O que ele consegue fazer❓
+From the home screen you search for AUR packages, pick one and start a visual audit. Before allowing any installation, the audit:
 
-Logo na tela inicial, o Aur Sentinel permite buscar pacotes AUR, selecionar um pacote e iniciar uma auditoria visual.
+* clones the package's AUR repository into your Downloads folder
+* lists the package's tracked files
+* shows the latest commits
+* shows the diff of the latest commit
+* analyzes the PKGBUILD
+* looks for patterns matching documented AUR incidents
+* detects suspicious use of `.install`
+* detects commands such as `curl`, `wget`, `npm`, `bun`, `node`, `systemctl`, `setcap`, `dkms` and other sensitive patterns
+* stops before `makepkg` if anything matches known incidents
+* validates sources and checksums
+* builds the package without installing it
+* inspects the final package
+* checks for an `Install Script`
+* checks sensitive paths such as systemd, udev, polkit, sudoers, cron and kernel modules
+* checks setuid, setgid and Linux capabilities
+* produces a full report you can copy and send to an AI for analysis
 
-Durante a auditoria, ele executa uma sequência de verificações antes de permitir qualquer instalação:
+The result is shown plainly:
 
-* clona o repositório AUR do pacote na pasta Downloads
-* lista os arquivos versionados do pacote
-* mostra os últimos commits
-* mostra o diff do último commit
-* analisa o PKGBUILD
-* procura padrões compatíveis com incidentes AUR documentados
-* detecta uso suspeito de `.install`
-* detecta comandos como `curl`, `wget`, `npm`, `bun`, `node`, `systemctl`, `setcap`, `dkms` e outros padrões sensíveis
-* bloqueia antes do `makepkg` se encontrar algo compatível com incidentes conhecidos
-* valida fontes e checksums
-* compila o pacote sem instalar
-* inspeciona o pacote final
-* verifica se existe `Install Script`
-* verifica caminhos sensíveis como systemd, udev, polkit, sudoers, cron e módulos do kernel
-* verifica setuid, setgid e Linux capabilities
-* gera um relatório completo para copiar e enviar para análise com IA
+* 🟢 **OK — safe to install**
+* 🔴 **UNSAFE — manual review required**
+* 🟡 **Audit error**
 
-O resultado é apresentado de forma simples:
+## What does it protect against ❓
 
-* 🟢 **OK — pode instalar**
-* 🔴 **INSEGURO — revisão manual necessária**
-* 🟡 **Erro na auditoria**
+It focuses on patterns used in documented AUR incidents, such as:
 
-## Do que ele protege❓
+* **2018**: AUR packages with remote execution via `curl | bash` and downloads of external scripts
+* **2025**: packages like `librewolf-fix-bin`, `firefox-patch-bin` and `zen-browser-patched-bin`, tied to remote scripts / RATs
+* **2026**: campaigns adopting orphaned packages and abusing `npm`, `atomic-lockfile`, `lockfile-js` and `js-digest`
+* **2026**: a new wave using `bun`, `execa`, `commander` and similar patterns
 
-O Aur Sentinel foi criado com foco em padrões usados em incidentes AUR já documentados.
+It also checks sensitive elements such as:
 
-Ele verifica sinais compatíveis com casos como:
-
-* **2018**: pacotes AUR com execução remota via `curl | bash` e download de scripts externos
-* **2025**: pacotes como `librewolf-fix-bin`, `firefox-patch-bin` e `zen-browser-patched-bin`, associados a scripts remotos/RAT
-* **2026**: campanhas com adoção maliciosa de pacotes órfãos e uso de `npm`, `atomic-lockfile`, `lockfile-js` e `js-digest`
-* **2026**: nova onda usando `bun`, `execa`, `commander` e padrões similares
-
-Ele também verifica elementos sensíveis como:
-
-* `.install`
-* hooks de instalação
-* `systemd`
-* `udev`
-* `polkit`
-* `sudoers`
-* `dkms`
-* `setcap`
+* `.install` files and install hooks
+* `systemd`, `udev`, `polkit`, `sudoers`
+* `dkms`, `setcap`
 * `Install Script`
-* setuid/setgid
-* Linux capabilities
-* caminhos sensíveis no pacote final
+* setuid/setgid and Linux capabilities
+* sensitive paths in the final package
 
-## Como ele verifica❓
+## How it checks ❓
 
-O Aur Sentinel segue um fluxo **fail-closed**.
+AUR Sentinel is **fail-closed**: if anything sensitive is found, it stops before running `makepkg`.
 
-Isso significa que, se algo sensível for encontrado, ele para antes de executar `makepkg`.
+1. you search for an AUR package
+2. the package is cloned into Downloads
+3. the repository files are analyzed
+4. recent commits are shown
+5. the latest diff is inspected
+6. the PKGBUILD is analyzed
+7. sensitive patterns are searched for
+8. if anything is found, the audit is blocked
+9. if nothing is found, sources are validated
+10. the package is built without installing
+11. the final package is inspected
+12. the result is shown clearly
 
-O fluxo básico é:
+## What "OK — safe to install" means ❓
 
-1. o usuário busca um pacote AUR
-2. o pacote é clonado na pasta Downloads
-3. os arquivos do repositório são analisados
-4. os commits recentes são exibidos
-5. o último diff é inspecionado
-6. o PKGBUILD é analisado
-7. padrões sensíveis são procurados
-8. se algo for encontrado, a auditoria é bloqueada
-9. se nada for encontrado, as fontes são validadas
-10. o pacote é compilado sem instalar
-11. o pacote final é inspecionado
-12. o resultado é exibido de forma clara
+The package passed the filter against patterns used in known AUR incidents:
 
-Se tudo estiver limpo, o Aur Sentinel mostra:
+* no sensitive pattern in the tracked files
+* no sensitive file in the AUR repository
+* sources/checksums validated
+* the package built without being installed
+* the final package was found
+* the final package has no `Install Script`
+* it installs nothing into sensitive paths
+* it has no setuid/setgid files
+* it has no Linux capabilities
 
-```text
-OK — pode instalar
-```
+This is not a full audit of the upstream code, but a practical check against known AUR attack vectors.
 
-Se encontrar algo sensível, ele mostra:
+## What "UNSAFE — manual review required" means ❓
 
-```text
-INSEGURO — revisão manual necessária
-```
+Something matching documented AUR incidents was found, for example:
 
-Se houver falha de rede, pacote inexistente, dependência ausente ou erro de build, ele mostra:
+* `curl` or `wget`
+* `npm`, `bun`, `node`, `npx`, `pnpm` or `yarn`
+* `.install` files
+* `systemctl` or `setcap`
+* files installed into sensitive paths
+* `sudoers`, `polkit`, `udev`, `dkms`
+* `SKIP` in checksums
+* commands like `bash -c`, `sh -c`, `eval`, `base64`
+* setuid/setgid files
+* capabilities in the final package
 
-```text
-Erro na auditoria
-```
+It does not automatically mean the package is malware. It means it needs manual review before installing.
 
-## O que significa OK — pode instalar❓
+## Copy for AI 🤖
 
-Quando o Aur Sentinel mostra **OK — pode instalar**, significa que o pacote passou pelo filtro contra padrões usados em incidentes AUR conhecidos.
+**Copy for AI** generates a technical Markdown report with:
 
-Isso quer dizer que:
+* package name, audit date and time, working directory
+* final status and the reason for the decision
+* patterns and sensitive files found
+* recent history and the diff of the latest commit
+* PKGBUILD summary
+* output of `makepkg --verifysource` and `makepkg -sr`
+* final package metadata and the files it would install
+* final checks and conclusion
 
-* nenhum padrão sensível foi encontrado nos arquivos versionados
-* nenhum arquivo sensível foi encontrado no repositório AUR
-* as fontes/checksums foram validadas
-* o pacote compilou sem instalar
-* o pacote final foi localizado
-* o pacote final não possui `Install Script`
-* o pacote não instala em caminhos sensíveis
-* o pacote não possui setuid/setgid
-* o pacote não possui Linux capabilities
+You can paste it into an AI or send it to someone more experienced.
 
-Isso não é uma auditoria completa do código upstream, mas é uma validação prática contra os vetores AUR conhecidos.
+## Why Arch ❓
 
-## O que significa INSEGURO — revisão manual necessária❓
+Arch stands for freedom, control and learning. The AUR is a key part of that ecosystem, and it also demands responsibility. AUR Sentinel lowers the barrier and helps people use the AUR more consciously.
 
-Quando o Aur Sentinel mostra **INSEGURO — revisão manual necessária**, significa que foi encontrado algum padrão compatível com incidentes AUR documentados.
+It never takes control away from you: it shows what is analyzed, where the package was downloaded, which commands would run and why a package was approved or blocked.
 
-Exemplos:
+## What it does not do ❓
 
-* uso de `curl` ou `wget`
-* uso de `npm`, `bun`, `node`, `npx`, `pnpm` ou `yarn`
-* uso de `.install`
-* uso de `systemctl`
-* uso de `setcap`
-* instalação em caminhos sensíveis
-* presença de `sudoers`, `polkit`, `udev`, `dkms`
-* `SKIP` em checksums
-* comandos como `bash -c`, `sh -c`, `eval`, `base64`
-* arquivos com setuid/setgid
-* capabilities no pacote final
+AUR Sentinel does not promise absolute security. It does not guarantee that:
 
-Isso não significa automaticamente que o pacote é malware. Significa que o pacote precisa de revisão manual antes de qualquer instalação.
+* the upstream code is 100% safe
+* there is no sophisticated backdoor in the source code
+* the upstream maintainer will never be compromised
+* every approved AUR package is perfect
+* every future attack will be detected automatically
 
-## Copiar para IA 🤖
+What it does is block patterns matching known AUR incidents and give you a clear first analysis before installing.
 
-O Aur Sentinel possui a função **Copiar para IA**.
+## Philosophy 🛡️
 
-Ela gera um relatório técnico em Markdown contendo:
+**The AUR doesn't have to be used in the dark.**
 
-* nome do pacote
-* data e hora da auditoria
-* diretório de trabalho
-* status final
-* motivo da decisão
-* padrões encontrados
-* arquivos sensíveis encontrados
-* histórico recente
-* diff do último commit
-* resumo do PKGBUILD
-* saída do `makepkg --verifysource`
-* saída do `makepkg -sr`
-* metadados do pacote final
-* arquivos que seriam instalados
-* checks finais
-* conclusão
+* simple for beginners
+* clear for intermediate users
+* useful for anyone who wants to review packages quickly
+* conservative when it finds dangerous patterns
+* transparent about what was analyzed
 
-A ideia é permitir que o usuário cole o relatório em uma IA ou envie para alguém mais experiente analisar.
-
-## Por que Arch❓
-
-O foco principal é Arch Linux porque o Arch representa liberdade, controle e aprendizado.
-
-O AUR é parte importante desse ecossistema, mas também exige responsabilidade. O Aur Sentinel existe para reduzir a barreira de entrada e ajudar o usuário a usar o AUR de forma mais consciente.
-
-Ele não tenta tirar o controle do usuário. Pelo contrário: ele mostra o que será analisado, onde o pacote foi baixado, quais comandos seriam executados e por que um pacote foi aprovado ou bloqueado.
-
-O objetivo é simples:
-
-```text
-usar AUR com mais clareza, menos medo e mais controle
-```
-
-## O que o Aur Sentinel não faz❓
-
-O Aur Sentinel não promete segurança absoluta.
-
-Ele não garante que:
-
-* o código upstream é 100% seguro
-* não existe backdoor sofisticado no código-fonte
-* o maintainer upstream nunca será comprometido
-* todo pacote AUR aprovado é perfeito
-* toda falha futura será detectada automaticamente
-
-O que ele faz é bloquear padrões compatíveis com incidentes AUR conhecidos e entregar uma análise inicial clara antes da instalação.
-
-## Filosofia do projeto 🛡️
-
-O Aur Sentinel foi criado com uma ideia simples:
-
-**AUR não precisa ser usado no escuro.**
-
-O usuário não deve instalar pacotes com medo, mas também não deve instalar sem entender nada.
-
-O Aur Sentinel tenta ficar no meio termo:
-
-* simples para iniciantes
-* claro para usuários intermediários
-* útil para quem quer revisar pacotes rapidamente
-* conservador quando encontra padrões perigosos
-* transparente sobre o que foi analisado
-
-Se estiver tudo certo, ele mostra verde.
-
-Se precisar revisar, ele mostra vermelho.
-
-Se algo falhar, ele mostra erro operacional.
-
-```
-```
+Green means good to go, red means review it, and an error means the audit itself failed.
