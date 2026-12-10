@@ -39,6 +39,10 @@ Then open it from the KDE menu or from a terminal:
 aursentinel
 ```
 
+### Updating
+
+Aur Sentinel looks for a new version once a day (Help menu to turn it off). When there is one, **Update to X** appears in the toolbar: one click downloads it, checks its SHA256, installs it with pacman and restarts the app.
+
 ## Why it exists ❓
 
 As more people use Arch Linux, AUR usage grows too. The AUR is one of Arch's greatest strengths, but it demands care: packages are maintained by the community and users are expected to review what will run before installing.

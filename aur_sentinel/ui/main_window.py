@@ -32,7 +32,9 @@ from aur_sentinel.audit.aur_audit_runner import (
     AurAuditStatus,
     generate_ai_report,
 )
+from aur_sentinel import __version__
 from aur_sentinel.i18n import EN_US, PT_BR, apply_language, current_language, save_language
+from aur_sentinel.updater import Updater
 from aur_sentinel.ui.dialogs import HelpDialog, WhyDialog
 from aur_sentinel.ui.package_search import PackageSearchWidget
 from aur_sentinel.utils.paths import downloads_dir
@@ -104,6 +106,27 @@ class MainWindow(QMainWindow):
         self.help_button.setPopupMode(QToolButton.InstantPopup)
         self.help_button.setMenu(self.help_menu)
         self.toolbar.addWidget(self.help_button)
+
+        self.updater = Updater(
+            self,
+            name="Aur Sentinel",
+            package="aursentinel",
+            launcher="/usr/bin/aursentinel",
+            version=__version__,
+            github="Kxinha/Aur-Sentinel",
+            window=self,
+            pt=lambda: current_language() == PT_BR,
+        )
+        self.help_menu.addSeparator()
+        self.updater.add_to(self.help_menu)
+        # shows up by itself in the toolbar once there is something to install
+        self.update_action = QAction(
+            self.style().standardIcon(QStyle.SP_ArrowDown), "", self
+        )
+        self.update_action.triggered.connect(self.updater.offer)
+        self.update_action.setVisible(False)
+        self.toolbar.addAction(self.update_action)
+        self.updater.changed.connect(self._sync_update)
 
         self.copy_ai_action = QAction(
             self.style().standardIcon(QStyle.SP_DialogSaveButton),
@@ -243,6 +266,8 @@ class MainWindow(QMainWindow):
         self.log_title.setText(self.tr("Log técnico"))
         self.copy_ai_button.setText(self.tr("Copiar para IA"))
         self.package_search.retranslateUi()
+        self.updater.retranslate()
+        self._sync_update()
         self._sync_language_actions()
         self._update_selected_label()
         self._render_result(self.current_result)
@@ -255,6 +280,10 @@ class MainWindow(QMainWindow):
         save_language(selected)
         self.retranslateUi()
         self.status_bar.showMessage(self.tr("O idioma foi alterado."))
+
+    def _sync_update(self) -> None:
+        self.update_action.setText(self.updater.action.text())
+        self.update_action.setVisible(bool(self.updater.available))
 
     def _sync_language_actions(self) -> None:
         selected = current_language()

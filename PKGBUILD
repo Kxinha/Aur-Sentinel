@@ -1,9 +1,9 @@
 pkgname=aursentinel
-pkgver=0.1.0
+pkgver=0.2.0
 pkgrel=1
 pkgdesc='AUR audit before makepkg, focused on documented incident patterns'
 arch=('x86_64')
-url='https://aur.archlinux.org'
+url='https://github.com/Kxinha/Aur-Sentinel'
 license=('custom')
 depends=(
   'base-devel'
