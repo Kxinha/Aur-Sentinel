@@ -4,6 +4,7 @@ import sys
 
 from PySide6.QtWidgets import QApplication
 
+from aur_sentinel import selfupdate
 from aur_sentinel.i18n import apply_language, initial_language
 from aur_sentinel.ui.main_window import MainWindow
 
@@ -16,7 +17,9 @@ def main() -> int:
     apply_language(initial_language(), app)
     window = MainWindow()
     window.show()
-    return app.exec()
+    code = app.exec()
+    selfupdate.restart_if_wanted()
+    return code
 
 
 if __name__ == "__main__":
