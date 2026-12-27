@@ -4,7 +4,7 @@ pkgrel=1
 pkgdesc='AUR audit before makepkg, focused on documented incident patterns'
 arch=('x86_64')
 url='https://github.com/Kxinha/Aur-Sentinel'
-license=('custom')
+license=('GPL-3.0-or-later')
 depends=(
   'base-devel'
   'file'

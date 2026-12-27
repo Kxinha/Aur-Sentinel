@@ -190,3 +190,9 @@ What it does is block patterns matching known AUR incidents and give you a clear
 * transparent about what was analyzed
 
 Green means good to go, red means review it, and an error means the audit itself failed.
+
+## License
+
+[GPL-3.0-or-later](LICENSE). Copyright (C) 2026 Kxinha.
+
+You can use, change and share this project. If you share it, changed or not, the source code has to stay open under the same license, and the credit to Kxinha with the link to this repository has to stay. That credit is an additional term under section 7(b) of the GPL, written at the end of [LICENSE](LICENSE).

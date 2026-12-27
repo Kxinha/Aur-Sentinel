@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Kxinha. This credit must be kept, see the end of LICENSE.
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 MAX_TEXT_FILE_BYTES = 5 * 1024 * 1024
 MAX_REGEX_FILE_BYTES = 20 * 1024 * 1024
 MAX_BINARY_STRINGS_BYTES = 50 * 1024 * 1024
